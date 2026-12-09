@@ -40,11 +40,17 @@ export const WIDGETS = {
 };
 export const isReading = (type) => type === 'tile' || type === 'number' || type === 'gauge' || type === 'graph';
 
+// What a tile holds (`name`) and how it shows it (`kind`, if there's more than one way).
+export function tileLabel(t) {
+  if (!t) return { name: 'Empty' };
+  if (isReading(t.type)) return { name: METRICS[t.metric]?.label ?? t.metric, kind: WIDGETS[t.type].label };
+  if (t.type === 'text') return { name: t.text || 'Empty text', kind: 'Text' };
+  return { name: WIDGETS[t.type]?.label ?? t.type };
+}
+
 export const tileName = (t) => {
-  if (!t) return 'Empty';
-  if (isReading(t.type)) return `${METRICS[t.metric]?.label ?? t.metric} · ${WIDGETS[t.type].label}`;
-  if (t.type === 'text') return `Text · ${t.text || 'empty'}`;
-  return WIDGETS[t.type]?.label ?? t.type;
+  const { name, kind } = tileLabel(t);
+  return kind ? `${name} · ${kind}` : name;
 };
 
 export function makeTile(type, from = null) {

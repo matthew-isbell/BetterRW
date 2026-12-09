@@ -1,5 +1,4 @@
 // What the screens with little or nothing to set show, so the Screen panel says something useful.
-// It fills the room those screens' settings leave, so the panel doesn't look half empty.
 import { Box, Stack, Typography } from '@mui/material';
 import { alpha } from '@mui/material/styles';
 import ImageOutlined from '@mui/icons-material/ImageOutlined';
@@ -16,7 +15,7 @@ const ABOUT = {
 export default function ScreenAbout({ mode, children }) {
   const { icon: Icon, text } = ABOUT[mode];
   return (
-    <Stack sx={{ flex: 1, gap: 1.5, p: 3, borderRadius: 2, bgcolor: colors.raised, alignItems: 'center', justifyContent: 'center', textAlign: 'center' }}>
+    <Stack sx={{ gap: 1.5, p: 3, borderRadius: 2, bgcolor: colors.raised, alignItems: 'center', justifyContent: 'center', textAlign: 'center' }}>
       <Box sx={{ width: 48, height: 48, borderRadius: '50%', display: 'grid', placeItems: 'center', bgcolor: alpha(colors.accent, 0.12), color: colors.accent }}>
         <Icon />
       </Box>

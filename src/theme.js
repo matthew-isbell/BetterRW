@@ -5,6 +5,7 @@ export const colors = {
   bg: '#0d0f12',
   surface: '#14171b',
   raised: '#1a1e23',
+  selected: '#2a3037', // the picked option of a segmented control
   border: 'rgba(255,255,255,0.07)',
   text: '#e8eaed',
   muted: '#8b929b',
@@ -20,6 +21,9 @@ export const colors = {
 };
 
 export const hairline = `1px solid ${colors.border}`;
+
+// The window's top bar, which pages that keep something in view (the LCD preview) stay below.
+export const TOP_BAR_H = 52;
 
 const theme = createTheme({
   palette: {
@@ -60,8 +64,25 @@ const theme = createTheme({
       },
     },
     MuiListItemIcon: { styleOverrides: { root: { minWidth: 36, color: colors.muted } } },
-    MuiToggleButton: { styleOverrides: { root: { textTransform: 'none', fontWeight: 600, paddingTop: 4, paddingBottom: 4 } } },
-    MuiToggleButtonGroup: { defaultProps: { size: 'small', exclusive: true } },
+    // Keyboard focus shows as an accent ring on everything clickable.
+    MuiButtonBase: { styleOverrides: { root: { '&.Mui-focusVisible': { outline: `2px solid ${colors.accent}`, outlineOffset: 2 } } } },
+    // Toggle buttons come as a segmented control: options in a sunken track, the picked one raised.
+    MuiToggleButton: { styleOverrides: { root: { textTransform: 'none', fontWeight: 600 } } },
+    MuiToggleButtonGroup: {
+      defaultProps: { size: 'small', exclusive: true },
+      styleOverrides: {
+        root: {
+          padding: 3, gap: 2, flexWrap: 'wrap', maxWidth: '100%', backgroundColor: colors.raised, border: hairline, borderRadius: 9,
+          '& .MuiToggleButtonGroup-grouped.MuiToggleButton-root': {
+            border: 'none', borderRadius: 6, margin: 0, padding: '4px 12px', color: colors.muted, whiteSpace: 'nowrap',
+            // Equal shares of one line; options only wrap when they can't fit.
+            '&.MuiToggleButton-fullWidth': { flex: '1 1 0', width: 'auto' },
+            '&:hover': { backgroundColor: 'rgba(255,255,255,0.04)' },
+            '&.Mui-selected, &.Mui-selected:hover': { backgroundColor: colors.selected, color: colors.text, boxShadow: '0 1px 2px rgba(0,0,0,0.4)' },
+          },
+        },
+      },
+    },
     MuiTextField: { defaultProps: { size: 'small' } },
     MuiSelect: { defaultProps: { size: 'small' } },
     MuiChip: { defaultProps: { size: 'small' }, styleOverrides: { root: { fontWeight: 600 } } },

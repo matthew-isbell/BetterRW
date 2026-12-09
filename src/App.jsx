@@ -5,7 +5,7 @@ import DashboardOutlined from '@mui/icons-material/DashboardOutlined';
 import TvOutlined from '@mui/icons-material/TvOutlined';
 import TuneOutlined from '@mui/icons-material/TuneOutlined';
 import MenuIcon from '@mui/icons-material/Menu';
-import { hairline } from './theme.js';
+import { hairline, TOP_BAR_H } from './theme.js';
 import useHashPage from './hooks/useHashPage.js';
 import NavMenu from './components/common/NavMenu.jsx';
 import SourceChip from './components/common/SourceChip.jsx';
@@ -15,8 +15,8 @@ import Settings from './pages/Settings.jsx';
 
 const PAGES = [
   { id: 'home', label: 'Home', icon: DashboardOutlined, el: Home },
-  { id: 'lcd', label: 'Heatsink LCD', icon: TvOutlined, el: Lcd },
-  { id: 'settings', label: 'Settings', icon: TuneOutlined, el: Settings },
+  { id: 'lcd', label: 'Heatsink LCD', icon: TvOutlined, el: Lcd, noChip: true }, // the screen's own status is on the page
+  { id: 'settings', label: 'Settings', icon: TuneOutlined, el: Settings, bottom: true },
 ];
 const PAGE_IDS = PAGES.map((p) => p.id);
 const DRAWER = 220;
@@ -36,10 +36,10 @@ export default function App() {
       </Drawer>
       <Box sx={{ flex: 1, minWidth: 0 }}>
         <AppBar position="sticky" color="transparent" sx={{ backdropFilter: 'blur(8px)', bgcolor: 'rgba(13,15,18,0.8)', borderBottom: hairline }}>
-          <Toolbar variant="dense" sx={{ gap: 1, minHeight: 52 }}>
+          <Toolbar variant="dense" sx={{ gap: 1, minHeight: TOP_BAR_H }}>
             {!wide && <IconButton edge="start" onClick={() => setOpen(true)} aria-label="Open menu"><MenuIcon /></IconButton>}
             <Typography variant="h6" sx={{ flex: 1 }}>{current.label}</Typography>
-            <SourceChip />
+            {!current.noChip && <SourceChip />}
           </Toolbar>
         </AppBar>
         <Box component="main" sx={{ p: { xs: 2, md: 3 }, maxWidth: 1480, mx: 'auto' }}>

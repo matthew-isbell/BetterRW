@@ -1,32 +1,36 @@
 import {
   Box, Card, FormControlLabel, IconButton, InputAdornment, Stack, Switch, TextField, ToggleButton, ToggleButtonGroup, Tooltip, Typography,
 } from '@mui/material';
-import { colors } from '../../theme.js';
+import { colors, hairline } from '../../theme.js';
 
 export const tabular = { fontVariantNumeric: 'tabular-nums' };
 
-export function Muted({ variant = 'caption', ...props }) {
-  return <Typography variant={variant} color="text.secondary" {...props} />;
+// Secondary text. The colour goes through sx: Typography's `color` prop doesn't take palette paths in MUI 9.
+export function Muted({ variant = 'caption', sx, ...props }) {
+  return <Typography variant={variant} {...props} sx={{ color: 'text.secondary', ...sx }} />;
 }
 
-export function SectionLabel(props) {
-  return <Typography variant="overline" color="text.secondary" {...props} />;
+function SectionLabel({ sx, ...props }) {
+  return <Typography variant="overline" {...props} sx={{ color: 'text.secondary', ...sx }} />;
 }
 
-export function Panel({ title, action, children, sx }) {
+// A card: its title (and `subtitle` under it) in a header with a line under it, `action` at the header's right,
+// and the content below. The content is a container named "panel", so what's in it can fit itself to the card's
+// width rather than the window's.
+export function Panel({ title, subtitle, action, children, sx }) {
   return (
-    <Card sx={{ p: 2, minWidth: 0, display: 'flex', flexDirection: 'column', ...sx }}>
-      {(title || action) && (
-        <Stack direction="row" sx={{ alignItems: 'center', justifyContent: 'space-between', mb: 1.5, minHeight: 28 }}>
-          <SectionLabel>{title}</SectionLabel>
-          {action}
-        </Stack>
-      )}
-      {children}
+    <Card sx={{ minWidth: 0, display: 'flex', flexDirection: 'column', ...sx }}>
+      <Stack direction="row" sx={{ alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 1.5, px: 2.25, py: 1.25, minHeight: 60, borderBottom: hairline }}>
+        <Box sx={{ flex: '1 1 auto', minWidth: 0 }}>
+          <Typography variant="subtitle2" component="div" sx={{ fontWeight: 600 }}>{title}</Typography>
+          {subtitle}
+        </Box>
+        {action}
+      </Stack>
+      <Box sx={{ px: 2.25, py: 2, flex: 1, display: 'flex', flexDirection: 'column', container: 'panel / inline-size' }}>{children}</Box>
     </Card>
   );
 }
-
 export function PageGrid({ cols = 'repeat(auto-fit, minmax(260px, 1fr))', children, sx }) {
   return <Box sx={{ display: 'grid', gridTemplateColumns: cols, gap: 2, ...sx }}>{children}</Box>;
 }
@@ -44,11 +48,26 @@ export function SettingRow({ label, hint, children }) {
   );
 }
 
+// How narrow a panel's content gets before LabelRow puts names above their controls.
+const STACK_BELOW = 460;
+
 // A name on the left and something beside it: a control at `width`, or pushed to the far right without one.
+// With `width`, in a narrow panel the name moves above the control instead of squeezing it.
 export function LabelRow({ label, width, children }) {
+  if (width) {
+    return (
+      <Box sx={{
+        display: 'grid', gridTemplateColumns: `${width}px minmax(0, 1fr)`, alignItems: 'center', columnGap: 2, minHeight: 40,
+        [`@container panel (max-width: ${STACK_BELOW}px)`]: { gridTemplateColumns: 'minmax(0, 1fr)', rowGap: 0.75, py: 0.75 },
+      }}>
+        <Typography variant="body2">{label}</Typography>
+        <Stack direction="row" sx={{ alignItems: 'center', gap: 1.5, minWidth: 0, flexWrap: 'wrap' }}>{children}</Stack>
+      </Box>
+    );
+  }
   return (
     <Stack direction="row" sx={{ alignItems: 'center', gap: 2, minHeight: 40 }}>
-      <Typography variant="body2" sx={width ? { width, flexShrink: 0 } : { flex: 1 }}>{label}</Typography>
+      <Typography variant="body2" sx={{ flex: 1 }}>{label}</Typography>
       {children}
     </Stack>
   );
@@ -77,21 +96,40 @@ export function Dot({ color, size = 8, sx, ...props }) {
   return <Box {...props} sx={{ width: size, height: size, borderRadius: '50%', bgcolor: color, flexShrink: 0, ...sx }} />;
 }
 
-// A row of toggle buttons for picking one of `options` ({ value, label, tip?, aria? }).
-export function Choice({ value, onChange, options, itemSx, sx }) {
+// A part of a panel, with a line between it and the one before. `label` and `action` head it.
+export function Section({ label, action, children }) {
   return (
-    <ToggleButtonGroup value={value} onChange={(_, v) => v != null && onChange(v)} sx={sx}>
+    <Box sx={{ py: 1.75, borderTop: hairline, '&:first-of-type': { borderTop: 'none', pt: 0 }, '&:last-of-type': { pb: 0 } }}>
+      {(label || action) && (
+        <Stack direction="row" sx={{ alignItems: 'center', justifyContent: 'space-between', mb: 1, minHeight: 28 }}>
+          <SectionLabel>{label}</SectionLabel>
+          {action}
+        </Stack>
+      )}
+      {children}
+    </Box>
+  );
+}
+
+// A segmented control (styled in the theme) for picking one of `options` ({ value, label, tip?, aria? }).
+// `fullWidth` gives every option the same width.
+export function Choice({ value, onChange, options, fullWidth, sx }) {
+  return (
+    <ToggleButtonGroup value={value} onChange={(_, v) => v != null && onChange(v)} fullWidth={fullWidth} sx={sx}>
       {options.map((o) => {
-        const button = <ToggleButton key={o.value} value={o.value} aria-label={o.aria} sx={itemSx}>{o.label}</ToggleButton>;
+        const button = <ToggleButton key={o.value} value={o.value} aria-label={o.aria}>{o.label}</ToggleButton>;
         return o.tip ? <Tooltip key={o.value} title={o.tip}>{button}</Tooltip> : button;
       })}
     </ToggleButtonGroup>
   );
 }
 
-export function LabeledSwitch({ label, checked, onChange, size, body2, sx }) {
+// A switch with its label: after it, or before it with `labelPlacement="start"`. `body2` makes the label smaller,
+// `muted` greys it.
+export function LabeledSwitch({ label, checked, onChange, size, body2, muted, labelPlacement, sx }) {
   return (
-    <FormControlLabel sx={sx} label={label} slotProps={body2 ? { typography: { variant: 'body2' } } : undefined}
+    <FormControlLabel sx={sx} label={label} labelPlacement={labelPlacement}
+      slotProps={{ typography: { variant: body2 ? 'body2' : 'body1', sx: muted ? { color: 'text.secondary' } : undefined } }}
       control={<Switch size={size} checked={!!checked} onChange={(e) => onChange(e.target.checked)} />} />
   );
 }

@@ -1,73 +1,78 @@
 // The heatsink screen: a live preview, what the screen shows, and how it looks.
 import { useState } from 'react';
-import { Box, Button, Slider, Stack, Tooltip } from '@mui/material';
-import SwapVertRounded from '@mui/icons-material/SwapVertRounded';
+import { Box, Slider, Stack } from '@mui/material';
 import { useTelemetry } from '../state/telemetry.jsx';
+import { TOP_BAR_H } from '../theme.js';
 import { useSettings } from '../state/settings.jsx';
-import { SCREEN_MODES, lcdView } from '../model/lcd.js';
-import { Panel, PageGrid, Choice, LabeledSwitch, LabelRow, SectionLabel, Muted } from '../components/common/ui.jsx';
+import { SCREEN_MODES, TEMPLATES, lcdView } from '../model/lcd.js';
+import { Panel, PageGrid, Choice, LabeledSwitch, LabelRow, Section, Muted, tabular } from '../components/common/ui.jsx';
 import LcdPreview from '../components/lcd/LcdPreview.jsx';
-import LinkStatus from '../components/lcd/LinkStatus.jsx';
+import { LinkAlert, LinkLine } from '../components/lcd/LinkStatus.jsx';
 import ScreenAbout from '../components/lcd/ScreenAbout.jsx';
 import ImagePicker from '../components/lcd/ImagePicker.jsx';
 import Swatches from '../components/lcd/Swatches.jsx';
-import { TileOverlay, TilePanel } from '../components/lcd/TileEditor.jsx';
+import { TileOverlay, TileSections } from '../components/lcd/TileEditor.jsx';
 
 const MODE_OPTIONS = SCREEN_MODES.map((m) => ({ value: m.id, label: m.label }));
-const LABEL_W = 80; // the Display rows' names
+const ORIENTATIONS = [
+  { value: 0, label: 'Normal' },
+  { value: 180, label: 'Upside down', tip: 'Use it if the screen reads upside down in your case.' },
+];
+const LABEL_W = 110; // the setting names down the left of the Screen panel
 
 export default function Lcd() {
   const { snap } = useTelemetry();
   const { settings, updateLcd } = useSettings();
   const { lcd } = settings;
   const view = lcdView(snap, lcd);
-  const [selected, setSelected] = useState(null);
+  const [wanted, setSelected] = useState(0);
+  // The tile being edited; there always is one. The layout can shrink under it (Settings → Reset everything).
+  const selected = Math.min(wanted, TEMPLATES[lcd.layout.template].cells.length - 1);
 
   return (
     <Stack sx={{ gap: 2 }}>
-      <LinkStatus link={snap?.lcd} />
-      <PageGrid cols={{ xs: '1fr', md: '470px 1fr' }}>
-        <Panel title="Preview" action={snap?.lcd?.connected && <Muted>{snap.lcd.width} × {snap.lcd.height}px panel</Muted>}>
-          <Box sx={{ flex: 1, display: 'flex', alignItems: 'center', pt: 0.5, pb: 1 }}>
-            <LcdPreview view={view} maxWidth={438}>
+      <LinkAlert link={snap?.lcd} />
+      {/* The preview keeps its own height and stays in view while the settings beside it scroll. */}
+      <PageGrid cols={{ xs: '1fr', md: 'minmax(260px, 2fr) minmax(360px, 3fr)' }} sx={{ alignItems: 'start' }}>
+        <Panel title="Preview" subtitle={<LinkLine link={snap?.lcd} />} sx={{ position: { md: 'sticky' }, top: { md: TOP_BAR_H + 16 } }}
+          action={<LabeledSwitch body2 labelPlacement="start" label="Show on heatsink" checked={lcd.drive} onChange={(drive) => updateLcd({ drive })} sx={{ ml: 0 }} />}>
+          <Box sx={{ py: 1 }}>
+            <LcdPreview view={view} maxWidth={432}>
               {view.mode === 'tiles' && <TileOverlay layout={lcd.layout} selected={selected} onSelect={setSelected} />}
             </LcdPreview>
           </Box>
         </Panel>
 
         <Panel title="Screen"
-          action={<Choice value={lcd.mode} onChange={(mode) => updateLcd({ mode })} options={MODE_OPTIONS} itemSx={{ px: 1.5 }} />}>
+          action={<Choice fullWidth value={lcd.mode} onChange={(mode) => updateLcd({ mode })} options={MODE_OPTIONS} sx={{ flex: '1 1 240px', maxWidth: 320 }} />}>
           {lcd.mode === 'tiles' ? (
-            <TilePanel layout={lcd.layout} selected={selected} onSelect={setSelected} onChange={(layout) => updateLcd({ layout })} />
+            <TileSections layout={lcd.layout} selected={selected} onSelect={setSelected} onChange={(layout) => updateLcd({ layout })} labelWidth={LABEL_W} />
           ) : (
-            <ScreenAbout mode={lcd.mode}>
-              {lcd.mode === 'image' && (
-                <Stack direction="row" sx={{ gap: 2, alignItems: 'center', justifyContent: 'center', flexWrap: 'wrap' }}>
-                  <ImagePicker />
-                  <LabeledSwitch body2 label="Show temps on top" checked={lcd.imageOverlay} onChange={(imageOverlay) => updateLcd({ imageOverlay })} />
-                </Stack>
-              )}
-            </ScreenAbout>
+            <Section>
+              <ScreenAbout mode={lcd.mode}>
+                {lcd.mode === 'image' && (
+                  <Stack direction="row" sx={{ gap: 2, alignItems: 'center', justifyContent: 'center', flexWrap: 'wrap' }}>
+                    <ImagePicker />
+                    <LabeledSwitch body2 label="Show temps on top" checked={lcd.imageOverlay} onChange={(imageOverlay) => updateLcd({ imageOverlay })} />
+                  </Stack>
+                )}
+              </ScreenAbout>
+            </Section>
           )}
 
-          <Box sx={{ pt: 2 }}>
-            <SectionLabel>Display</SectionLabel>
-            <Stack sx={{ mt: 0.5 }}>
-              <LabelRow label="Brightness" width={LABEL_W}>
-                <Slider value={lcd.brightness} min={5} max={100} onChange={(_, v) => updateLcd({ brightness: v })} valueLabelDisplay="auto" sx={{ maxWidth: 320 }} />
-              </LabelRow>
-              <LabelRow label="Flip" width={LABEL_W}>
-                <Tooltip title="Turns the heatsink's picture upside down. Use it if the screen reads upside down in your case.">
-                  <Button size="small" variant="outlined" startIcon={<SwapVertRounded />} onClick={() => updateLcd((l) => ({ rotation: l.rotation === 180 ? 0 : 180 }))}>
-                    {lcd.rotation === 180 ? 'Upside down' : 'Normal'}
-                  </Button>
-                </Tooltip>
-              </LabelRow>
-              <LabelRow label="Accent" width={LABEL_W}>
-                <Swatches value={lcd.accent} onChange={(accent) => updateLcd({ accent })} />
-              </LabelRow>
-            </Stack>
-          </Box>
+          <Section label="Display">
+            <LabelRow label="Brightness" width={LABEL_W}>
+              <Slider value={lcd.brightness} min={5} max={100} onChange={(_, v) => updateLcd({ brightness: v })} sx={{ flex: 1, maxWidth: 300, mx: 0.75 }}
+                slotProps={{ input: { 'aria-label': 'Brightness' } }} />
+              <Muted variant="body2" sx={{ width: 40, flexShrink: 0, ...tabular }}>{lcd.brightness}%</Muted>
+            </LabelRow>
+            <LabelRow label="Orientation" width={LABEL_W}>
+              <Choice fullWidth value={lcd.rotation === 180 ? 180 : 0} options={ORIENTATIONS} onChange={(rotation) => updateLcd({ rotation })} sx={{ width: 1, maxWidth: 240 }} />
+            </LabelRow>
+            <LabelRow label="Accent" width={LABEL_W}>
+              <Swatches value={lcd.accent} onChange={(accent) => updateLcd({ accent })} size={18} />
+            </LabelRow>
+          </Section>
         </Panel>
       </PageGrid>
     </Stack>

@@ -1,8 +1,8 @@
 // One of Home's cards across the top: a reading, its partner reading, and its recent trend.
-import { Box, Card, Chip, Stack, Typography } from '@mui/material';
+import { Box, Chip, Stack, Typography } from '@mui/material';
 import WarningAmberRounded from '@mui/icons-material/WarningAmberRounded';
 import { summarize } from '../../utils/numbers.js';
-import { Dot, Muted, tabular } from '../common/ui.jsx';
+import { Dot, Muted, Panel, tabular } from '../common/ui.jsx';
 import TrendChart from '../common/TrendChart.jsx';
 
 // "46°C" → ["46", "°C"], so the number can be big and the unit quiet.
@@ -38,12 +38,8 @@ function ChartHeader({ chart }) {
 export default function MetricCard({ title, subtitle, color, value, caption, state, stats, chart, times, windowMs }) {
   const [n, unit] = splitUnit(value);
   return (
-    <Card sx={{ pt: 2, px: 2, minWidth: 0, display: 'flex', flexDirection: 'column', overflow: 'hidden' }}>
-      <Stack direction="row" sx={{ alignItems: 'center', gap: 1, mb: 1.75, minWidth: 0 }}>
-        <Dot color={color} />
-        <Typography variant="overline" sx={{ color: 'text.primary', lineHeight: 1 }}>{title}</Typography>
-        <Muted noWrap sx={{ ml: 'auto', minWidth: 0 }} title={subtitle}>{subtitle}</Muted>
-      </Stack>
+    <Panel title={<Stack direction="row" sx={{ alignItems: 'center', gap: 1 }}><Dot color={color} />{title}</Stack>}
+      subtitle={<Muted noWrap component="div" title={subtitle}>{subtitle}</Muted>}>
       <Stack direction="row" sx={{ alignItems: 'flex-end', gap: 2 }}>
         <Box sx={{ minWidth: 0 }}>
           <Stack direction="row" sx={{ alignItems: 'baseline', gap: 0.5 }}>
@@ -63,10 +59,10 @@ export default function MetricCard({ title, subtitle, color, value, caption, sta
           </Box>
         ))}
       </Stack>
-      <Box sx={{ mt: 'auto', pt: 2, pb: 1.5 }}>
+      <Box sx={{ mt: 'auto', pt: 2 }}>
         <ChartHeader chart={chart} />
         <TrendChart times={times} windowMs={windowMs} {...chart} />
       </Box>
-    </Card>
+    </Panel>
   );
 }

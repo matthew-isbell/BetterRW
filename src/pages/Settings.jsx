@@ -1,9 +1,9 @@
-import { Button, Chip, Divider, MenuItem, Select, Stack, Tooltip } from '@mui/material';
+import { Button, Chip, MenuItem, Select, Stack, Tooltip } from '@mui/material';
 import { useTelemetry } from '../state/telemetry.jsx';
 import { useSettings } from '../state/settings.jsx';
 import { linkStatus } from '../model/lcd.js';
 import { isNum } from '../utils/numbers.js';
-import { Panel, PageGrid, SettingRow, LabelRow, NumberField, Choice, SectionLabel, Muted } from '../components/common/ui.jsx';
+import { Panel, PageGrid, Section, SettingRow, LabelRow, NumberField, Choice, Muted } from '../components/common/ui.jsx';
 
 // The Status panel's words for the CPU's temperature and the graphics card.
 function cpuTempDetail(src) {
@@ -41,25 +41,27 @@ export default function Settings() {
   return (
     <PageGrid cols={{ xs: '1fr', lg: '3fr 2fr' }}>
       <Panel title="Preferences">
-        <SettingRow label="Temperature units" hint="On this window and the heatsink.">
-          <Choice value={settings.units} onChange={(units) => update({ units })} itemSx={{ px: 2 }}
-            options={[{ value: 'C', label: '°C' }, { value: 'F', label: '°F' }]} />
-        </SettingRow>
-        <Divider />
-        <SettingRow label="Refresh rate" hint="How often this window updates.">
-          <Select value={settings.pollMs} onChange={(e) => update({ pollMs: e.target.value })} sx={{ width: 120 }}>
-            {[500, 1000, 2000, 5000].map((ms) => <MenuItem key={ms} value={ms}>{ms < 1000 ? `${ms} ms` : `${ms / 1000} s`}</MenuItem>)}
-          </Select>
-        </SettingRow>
-        <Divider />
-        <SectionLabel sx={{ display: 'block', mt: 2 }}>Warnings</SectionLabel>
-        <SettingRow label="CPU too hot"><Num value={a.cpuTemp} onChange={setAlert('cpuTemp')} unit="°C" /></SettingRow>
-        <SettingRow label="GPU too hot"><Num value={a.gpuTemp} onChange={setAlert('gpuTemp')} unit="°C" /></SettingRow>
-        <SettingRow label="Drive nearly full"><Num value={a.diskFull} onChange={setAlert('diskFull')} unit="%" max={100} /></SettingRow>
-        <Divider />
-        <SettingRow label="Reset everything" hint="Restores the default warnings and heatsink screen.">
-          <Button color="error" variant="outlined" size="small" onClick={() => window.confirm('Reset all betterRW settings?') && reset()}>Reset</Button>
-        </SettingRow>
+        <Section>
+          <SettingRow label="Temperature units" hint="On this window and the heatsink.">
+            <Choice value={settings.units} onChange={(units) => update({ units })}
+              options={[{ value: 'C', label: '°C' }, { value: 'F', label: '°F' }]} />
+          </SettingRow>
+          <SettingRow label="Refresh rate" hint="How often this window updates.">
+            <Select value={settings.pollMs} onChange={(e) => update({ pollMs: e.target.value })} sx={{ width: 120 }}>
+              {[500, 1000, 2000, 5000].map((ms) => <MenuItem key={ms} value={ms}>{ms < 1000 ? `${ms} ms` : `${ms / 1000} s`}</MenuItem>)}
+            </Select>
+          </SettingRow>
+        </Section>
+        <Section label="Warnings">
+          <SettingRow label="CPU too hot"><Num value={a.cpuTemp} onChange={setAlert('cpuTemp')} unit="°C" /></SettingRow>
+          <SettingRow label="GPU too hot"><Num value={a.gpuTemp} onChange={setAlert('gpuTemp')} unit="°C" /></SettingRow>
+          <SettingRow label="Drive nearly full"><Num value={a.diskFull} onChange={setAlert('diskFull')} unit="%" max={100} /></SettingRow>
+        </Section>
+        <Section>
+          <SettingRow label="Reset everything" hint="Restores the default warnings and heatsink screen.">
+            <Button color="error" variant="outlined" size="small" onClick={() => window.confirm('Reset all betterRW settings?') && reset()}>Reset</Button>
+          </SettingRow>
+        </Section>
       </Panel>
 
       <Stack sx={{ gap: 2 }}>

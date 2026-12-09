@@ -70,9 +70,8 @@ export default function Home({ go }) {
 
       <PageGrid cols={{ xs: '1fr', md: 'minmax(0, 2fr) minmax(0, 1fr)' }} sx={{ mt: 2 }}>
         <DrivesPanel disks={snap.disks ?? []} limit={alerts.diskFull} />
-        <Panel title="Heatsink LCD" action={<Button size="small" onClick={() => go('lcd')}>Edit</Button>}>
+        <Panel title="Heatsink LCD" subtitle={<Muted>Showing: {screen}</Muted>} action={<Button size="small" onClick={() => go('lcd')}>Edit</Button>}>
           <LcdPreview view={view} maxWidth={260} />
-          <Muted sx={{ mt: 1.5, textAlign: 'center' }}>Showing: {screen}</Muted>
         </Panel>
       </PageGrid>
     </>
