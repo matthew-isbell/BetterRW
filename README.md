@@ -3,8 +3,6 @@
 A small read-only Windows tray app that shows your PC's vitals and drives the little LCD screen on a Rosewill CPU heatsink.
 
 - **Home:** CPU temperature and load, GPU temperature and load, network speed, and how full each drive is.
-  Your hardware is detected when BetterRW starts; nothing is set up for one particular PC. CPU temperature
-  works on AMD Ryzen and Intel Core (2nd gen or newer).
 - **Heatsink LCD:** design what the heatsink screen shows (a grid of tiles, your own picture, a clock, or off)
   with a live preview.
 - **Starts with Windows** in the tray, and keeps the heatsink screen running with no window open.
@@ -27,8 +25,7 @@ Tested on FROSTMAX 360 LCD. This should work on other Rosewill devices as well, 
 ## Install
 
 1. Download `BetterRW_x.y.z_x64-setup.exe` from the [Releases](../../releases) page.
-2. Run it. Windows may say **"Windows protected your PC"** because the installer isn't code-signed. Click
-   **More info → Run anyway**.
+2. Run it. Windows may say **"Windows protected your PC"** because the installer isn't code-signed.
 3. Accept the administrator prompt. The installer puts BetterRW in `C:\Program Files\BetterRW`, installs
    the PawnIO driver if it's missing, and sets up two scheduled tasks:
    - **BetterRW (startup)** starts it in the tray when you sign in.
@@ -36,8 +33,7 @@ Tested on FROSTMAX 360 LCD. This should work on other Rosewill devices as well, 
      prompt every time.
 4. Open **BetterRW** from the Start menu. From then on it starts by itself at sign-in.
 
-If Rosewill's RW app is installed, quit it and turn it off in **Task Manager → Startup apps**; only one
-program can drive the screen.
+Make sure Rosewill's RW.exe app is closed completely if installed.
 
 ## Build it yourself
 
