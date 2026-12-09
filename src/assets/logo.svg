@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024">
+  <!-- betterRW: a gauge. -->
+  <rect width="1024" height="1024" fill="#000000"/>
+  <g fill="none" stroke="#FFFFFF" stroke-linecap="round">
+    <path d="M 148 810 A 420 420 0 1 1 876 810" stroke-width="112"/>
+  </g>
+  <polygon points="470,558 554,642 760,352" fill="#FFFFFF"/>
+  <circle cx="512" cy="600" r="92" fill="#FFFFFF"/>
+</svg>

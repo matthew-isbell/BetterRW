@@ -1,0 +1,19 @@
+# Dependencies and build output
+node_modules/
+dist/
+src-tauri/target/
+src-tauri/gen/schemas/
+
+# A portable Node.js kept in the project folder (dev.cmd puts it on PATH if it's there)
+node/
+
+# Rosewill's screen driver is theirs to distribute, not ours. Copy it here yourself for development.
+src-tauri/resources/LcdComm.dll
+
+# Unit tests kept on this PC only (build.rs compiles them when the folder is here)
+src-tauri/local-tests/
+
+# Local odds and ends
+*.log
+.vscode/
+.idea/
