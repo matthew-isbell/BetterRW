@@ -1,4 +1,4 @@
-// betterRW's engine: the parts of betterRW that run in Rust, inside betterrw.exe.
+// BetterRW's engine: the parts of BetterRW that run in Rust, inside betterrw.exe.
 // It lives in the tray program, so the heatsink screen keeps going with no window open.
 pub mod gpu;
 pub mod http;
@@ -11,7 +11,7 @@ pub mod util;
 use std::path::{Path, PathBuf};
 use std::sync::{Arc, Mutex};
 
-/// The engine's web server, on 127.0.0.1: what the window talks to. Not RigView's 5180, so both can run.
+/// The engine's web server, on 127.0.0.1: what the window talks to.
 pub const PORT: u16 = 5183;
 
 pub struct Engine {
@@ -25,7 +25,7 @@ pub struct Engine {
     pub lcd: lcd::Lcd,
 }
 
-/// Where betterRW's files are.
+/// Where BetterRW's files are.
 #[derive(Clone, Debug)]
 pub struct Paths {
     /// The built page.
@@ -38,18 +38,18 @@ pub struct Paths {
 
 impl Paths {
     /// Installed: dist\ sits next to betterrw.exe. Developing: the folder holding package.json
-    /// (BETTERRW_HOME, or the nearest one above the exe). The data folder is BETTERRW_DATA or %APPDATA%\betterRW.
+    /// (BETTERRW_HOME, or the nearest one above the exe). The data folder is BETTERRW_DATA or %APPDATA%\BetterRW.
     pub fn find() -> Result<Paths, String> {
         let data = match std::env::var_os("BETTERRW_DATA") {
             Some(d) => PathBuf::from(d),
-            None => PathBuf::from(std::env::var_os("APPDATA").ok_or("APPDATA isn't set.")?).join("betterRW"),
+            None => PathBuf::from(std::env::var_os("APPDATA").ok_or("APPDATA isn't set.")?).join("BetterRW"),
         };
         std::fs::create_dir_all(&data).map_err(|e| format!("Could not create {}: {e}", data.display()))?;
 
         let exe = std::env::current_exe().map_err(|e| format!("Could not find betterrw.exe: {e}"))?;
         let exe_dir = exe.parent().ok_or("Could not find betterrw.exe's folder.")?;
-        let (dist, lcd_dll) = if exe_dir.join("dist").join("index.html").exists() {
-            (exe_dir.join("dist"), exe_dir.join("LcdComm.dll"))
+        let dist = if exe_dir.join("dist").join("index.html").exists() {
+            exe_dir.join("dist")
         } else {
             let root = match std::env::var_os("BETTERRW_HOME") {
                 Some(h) => PathBuf::from(h),
@@ -57,13 +57,13 @@ impl Paths {
                     .ancestors()
                     .find(|d| d.join("package.json").exists())
                     .map(Path::to_path_buf)
-                    .ok_or("Could not find the betterRW folder.")?,
+                    .ok_or("Could not find the BetterRW folder.")?,
             };
-            (root.join("dist"), root.join("src-tauri").join("resources").join("LcdComm.dll"))
+            root.join("dist")
         };
-        // Rosewill's DLL is only for the BETTERRW_LCD_DLL=1 fallback, and isn't shipped: without a copy beside the
-        // exe (or in src-tauri/resources while developing), it's the one Rosewill's own app installed.
-        let lcd_dll = if lcd_dll.exists() { lcd_dll } else { util::program_files().join("Rosewill").join("LcdComm.dll") };
+        // Rosewill's DLL is only for the BETTERRW_LCD_DLL=1 fallback, and isn't shipped: it's the one Rosewill's own
+        // app installed.
+        let lcd_dll = util::program_files().join("Rosewill").join("LcdComm.dll");
         Ok(Paths { dist, data, lcd_dll })
     }
 }

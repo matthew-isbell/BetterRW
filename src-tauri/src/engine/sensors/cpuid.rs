@@ -62,8 +62,3 @@ pub fn short_name(full: &str) -> String {
     }
     s.split_whitespace().filter(|w| *w != "CPU").collect::<Vec<_>>().join(" ")
 }
-
-// Unit tests live in local-tests/ (not in git), compiled only when that folder exists.
-#[cfg(all(test, local_tests))]
-#[path = "../../../local-tests/cpuid.rs"]
-mod tests;

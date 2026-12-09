@@ -4,12 +4,13 @@ import { Box, Slider, Stack } from '@mui/material';
 import { useTelemetry } from '../state/telemetry.jsx';
 import { TOP_BAR_H } from '../theme.js';
 import { useSettings } from '../state/settings.jsx';
-import { SCREEN_MODES, TEMPLATES, lcdView } from '../model/lcd.js';
+import { SCREEN_MODES, lcdView, showsTime, tileCount } from '../model/lcd.js';
 import { Panel, PageGrid, Choice, LabeledSwitch, LabelRow, Section, Muted, tabular } from '../components/common/ui.jsx';
 import LcdPreview from '../components/lcd/LcdPreview.jsx';
 import { LinkAlert, LinkLine } from '../components/lcd/LinkStatus.jsx';
 import ScreenAbout from '../components/lcd/ScreenAbout.jsx';
 import ImagePicker from '../components/lcd/ImagePicker.jsx';
+import ReadingsPicker from '../components/lcd/ReadingsPicker.jsx';
 import Swatches from '../components/lcd/Swatches.jsx';
 import { TileOverlay, TileSections } from '../components/lcd/TileEditor.jsx';
 
@@ -18,6 +19,8 @@ const ORIENTATIONS = [
   { value: 0, label: 'Normal' },
   { value: 180, label: 'Upside down', tip: 'Use it if the screen reads upside down in your case.' },
 ];
+const CLOCKS = [{ value: false, label: '12-hour' }, { value: true, label: '24-hour' }];
+const BACKGROUNDS = [{ value: false, label: 'None' }, { value: true, label: 'Picture' }];
 const LABEL_W = 110; // the setting names down the left of the Screen panel
 
 export default function Lcd() {
@@ -27,7 +30,8 @@ export default function Lcd() {
   const view = lcdView(snap, lcd);
   const [wanted, setSelected] = useState(0);
   // The tile being edited; there always is one. The layout can shrink under it (Settings → Reset everything).
-  const selected = Math.min(wanted, TEMPLATES[lcd.layout.template].cells.length - 1);
+  const selected = Math.min(wanted, tileCount(lcd.layout) - 1);
+  const readingsKey = `${lcd.mode}Readings`; // the Image or Clock screen's own list
 
   return (
     <Stack sx={{ gap: 2 }}>
@@ -46,18 +50,24 @@ export default function Lcd() {
         <Panel title="Screen"
           action={<Choice fullWidth value={lcd.mode} onChange={(mode) => updateLcd({ mode })} options={MODE_OPTIONS} sx={{ flex: '1 1 240px', maxWidth: 320 }} />}>
           {lcd.mode === 'tiles' ? (
-            <TileSections layout={lcd.layout} selected={selected} onSelect={setSelected} onChange={(layout) => updateLcd({ layout })} labelWidth={LABEL_W} />
+            <TileSections layout={lcd.layout} selected={selected} onSelect={setSelected} onChange={(layout) => updateLcd({ layout })} labelWidth={LABEL_W}>
+              <LabelRow label="Background" width={LABEL_W}>
+                <Choice value={lcd.tilesImage} options={BACKGROUNDS} onChange={(tilesImage) => updateLcd({ tilesImage })} />
+                {lcd.tilesImage && <ImagePicker />}
+              </LabelRow>
+            </TileSections>
           ) : (
-            <Section>
-              <ScreenAbout mode={lcd.mode}>
-                {lcd.mode === 'image' && (
-                  <Stack direction="row" sx={{ gap: 2, alignItems: 'center', justifyContent: 'center', flexWrap: 'wrap' }}>
-                    <ImagePicker />
-                    <LabeledSwitch body2 label="Show temps on top" checked={lcd.imageOverlay} onChange={(imageOverlay) => updateLcd({ imageOverlay })} />
-                  </Stack>
-                )}
-              </ScreenAbout>
-            </Section>
+            <>
+              <Section><ScreenAbout mode={lcd.mode} /></Section>
+              {lcd.mode !== 'off' && (
+                <Section>
+                  {lcd.mode === 'image' && <LabelRow label="Picture" width={LABEL_W}><ImagePicker /></LabelRow>}
+                  <LabelRow label="Readings" width={LABEL_W}>
+                    <ReadingsPicker value={lcd[readingsKey]} onChange={(list) => updateLcd({ [readingsKey]: list })} />
+                  </LabelRow>
+                </Section>
+              )}
+            </>
           )}
 
           <Section label="Display">
@@ -69,6 +79,11 @@ export default function Lcd() {
             <LabelRow label="Orientation" width={LABEL_W}>
               <Choice fullWidth value={lcd.rotation === 180 ? 180 : 0} options={ORIENTATIONS} onChange={(rotation) => updateLcd({ rotation })} sx={{ width: 1, maxWidth: 240 }} />
             </LabelRow>
+            {showsTime(lcd) && (
+              <LabelRow label="Clock" width={LABEL_W}>
+                <Choice fullWidth value={lcd.clock24} options={CLOCKS} onChange={(clock24) => updateLcd({ clock24 })} sx={{ width: 1, maxWidth: 240 }} />
+              </LabelRow>
+            )}
             <LabelRow label="Accent" width={LABEL_W}>
               <Swatches value={lcd.accent} onChange={(accent) => updateLcd({ accent })} size={18} />
             </LabelRow>

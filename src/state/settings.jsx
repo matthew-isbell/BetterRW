@@ -1,8 +1,8 @@
 import { createContext, useContext, useEffect, useMemo, useRef, useState, useCallback } from 'react';
-import { SCREEN_MODES, defaultLayout, validLayout } from '../model/lcd.js';
+import { SCREEN_MODES, DEFAULT_READINGS, defaultLayout, validLayout, validReadings } from '../model/lcd.js';
 import { getJson, sendJson } from '../services/api.js';
 
-// Settings live in the engine (%APPDATA%\betterRW\settings.json), which drives the heatsink screen with no window
+// Settings live in the engine (%APPDATA%\BetterRW\settings.json), which drives the heatsink screen with no window
 // open. This window loads them at start, sends every change back, and keeps a copy in its own storage so the first
 // paint doesn't wait. The very first time, the engine has none yet and gets this window's stored copy.
 const KEY = 'betterrw.settings.v1';
@@ -14,7 +14,8 @@ const DEFAULT_SETTINGS = {
   alerts: { cpuTemp: 85, gpuTemp: 80, diskFull: 90 },
   lcd: {
     drive: true, rotation: 0, brightness: 80, mode: 'tiles', accent: '#4dd0e1',
-    layout: defaultLayout(), image: null, imageOverlay: true,
+    clock24: false, layout: defaultLayout(), image: null, tilesImage: false,
+    imageReadings: DEFAULT_READINGS, clockReadings: DEFAULT_READINGS,
   },
 };
 
@@ -24,6 +25,11 @@ function normalize(saved) {
     const lcd = { ...DEFAULT_SETTINGS.lcd, ...saved.lcd };
     if (lcd.rotation !== 0 && lcd.rotation !== 180) lcd.rotation = 0; // the panel only flips 0/180
     lcd.layout = validLayout(saved.lcd?.layout);
+    // Before the Image screen's readings could be chosen, a switch turned CPU and GPU temperatures on or off.
+    const overlayWasOff = saved.lcd?.imageReadings === undefined && saved.lcd?.imageOverlay === false;
+    lcd.imageReadings = overlayWasOff ? [] : validReadings(lcd.imageReadings);
+    lcd.clockReadings = validReadings(lcd.clockReadings);
+    delete lcd.imageOverlay;
     if (!SCREEN_MODES.some((m) => m.id === lcd.mode)) lcd.mode = 'tiles';
     return {
       ...DEFAULT_SETTINGS,

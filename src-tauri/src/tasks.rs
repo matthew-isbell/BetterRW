@@ -1,15 +1,15 @@
-// betterRW's two scheduled tasks, which let it run with administrator rights (needed to read the CPU's
+// BetterRW's two scheduled tasks, which let it run with administrator rights (needed to read the CPU's
 // temperature) without a prompt each time:
-//   "betterRW (startup)"  starts betterRW in the tray when you log in
-//   "betterRW"            runs betterrw.exe with admin rights; a plain start asks this task to start it
+//   "BetterRW (startup)"  starts BetterRW in the tray when you log in
+//   "BetterRW"            runs betterrw.exe with admin rights; a plain start asks this task to start it
 //                              instead
 // The installer creates them (`betterrw.exe --register`) and the uninstaller removes them (`--unregister`).
 use std::os::windows::process::CommandExt;
 use std::path::Path;
 use std::process::{Command, Stdio};
 
-pub const TASK_OPEN: &str = "betterRW";
-pub const TASK_TRAY: &str = "betterRW (startup)";
+pub const TASK_OPEN: &str = "BetterRW";
+pub const TASK_TRAY: &str = "BetterRW (startup)";
 const CREATE_NO_WINDOW: u32 = 0x0800_0000;
 
 fn schtasks(args: &[&str]) -> bool {
@@ -22,7 +22,7 @@ fn schtasks(args: &[&str]) -> bool {
         .is_ok_and(|s| s.success())
 }
 
-/// Asks Windows to run one of betterRW's tasks. False if the task doesn't exist (or couldn't start).
+/// Asks Windows to run one of BetterRW's tasks. False if the task doesn't exist (or couldn't start).
 pub fn run(name: &str) -> bool {
     schtasks(&["/Run", "/TN", name])
 }
@@ -32,7 +32,7 @@ fn xml_escape(s: &str) -> String {
 }
 
 /// A task that runs `exe args` as `user` with the highest rights the user has: no time limit, on battery
-/// too, and a second copy may start (that's how opening betterRW while it's in the tray shows its window).
+/// too, and a second copy may start (that's how opening BetterRW while it's in the tray shows its window).
 fn task_xml(description: &str, user: &str, at_logon: bool, exe: &Path, args: &str) -> String {
     let user = xml_escape(user);
     let trigger = if at_logon {
@@ -73,11 +73,11 @@ pub fn register() -> Result<(), String> {
     let user = match (std::env::var("USERDOMAIN"), std::env::var("USERNAME")) {
         (Ok(d), Ok(u)) => format!("{d}\\{u}"),
         (_, Ok(u)) => u,
-        _ => return Err("Couldn't tell which user to set betterRW up for.".into()),
+        _ => return Err("Couldn't tell which user to set BetterRW up for.".into()),
     };
     let tasks = [
-        (TASK_TRAY, "Starts betterRW in the tray at login, with admin rights for the CPU temperature.", true, "--tray"),
-        (TASK_OPEN, "Opens betterRW with admin rights. betterrw.exe and its Start menu shortcut use this.", false, ""),
+        (TASK_TRAY, "Starts BetterRW in the tray at login, with admin rights for the CPU temperature.", true, "--tray"),
+        (TASK_OPEN, "Opens BetterRW with admin rights. betterrw.exe and its Start menu shortcut use this.", false, ""),
     ];
     for (name, desc, at_logon, args) in tasks {
         // schtasks reads task XML as UTF-16.

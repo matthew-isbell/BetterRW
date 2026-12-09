@@ -1,4 +1,4 @@
-// The graphics card's name, temperature and load, read once a second by system.rs. betterRW watches one card:
+// The graphics card's name, temperature and load, read once a second by system.rs. BetterRW watches one card:
 // the one with the most video memory of its own (a discrete card over an integrated GPU). An NVIDIA card is read
 // through NVIDIA's own library (nvidia.rs); any other card, AMD and Intel included, through Windows (wddm.rs).
 // If the card stops answering (a driver update restarts it) or none was found, it's looked for again, the way the
@@ -17,7 +17,7 @@ pub struct Reading {
 /// How long the card can go without a reading before it's looked for again, in seconds (reads are once a second).
 const RETRY_AFTER: u32 = 30;
 
-/// The card betterRW watches.
+/// The card BetterRW watches.
 pub struct Gpu {
     source: Option<Source>,
     /// Seconds in a row with no reading.
@@ -48,7 +48,7 @@ enum Source {
 }
 
 impl Source {
-    /// The card to watch, or None if Windows reports no graphics card betterRW can read.
+    /// The card to watch, or None if Windows reports no graphics card BetterRW can read.
     /// BETTERRW_GPU=windows reads an NVIDIA card through Windows too (for testing that path).
     fn open() -> Option<Source> {
         let card = wddm::adapters().into_iter().max_by_key(|a| a.vram);

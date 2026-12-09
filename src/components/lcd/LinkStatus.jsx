@@ -1,4 +1,4 @@
-// The heatsink screen's connection: a short line under the preview's title, and, when betterRW can't use the
+// The heatsink screen's connection: a short line under the preview's title, and, when BetterRW can't use the
 // screen, an alert at the top of the page saying why.
 import { Alert, Stack } from '@mui/material';
 import { alpha } from '@mui/material/styles';

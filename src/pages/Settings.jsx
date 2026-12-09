@@ -3,6 +3,7 @@ import { useTelemetry } from '../state/telemetry.jsx';
 import { useSettings } from '../state/settings.jsx';
 import { linkStatus } from '../model/lcd.js';
 import { isNum } from '../utils/numbers.js';
+import { confirm, notify } from '../utils/alerts.js';
 import { Panel, PageGrid, Section, SettingRow, LabelRow, NumberField, Choice, Muted } from '../components/common/ui.jsx';
 
 // The Status panel's words for the CPU's temperature and the graphics card.
@@ -33,6 +34,15 @@ export default function Settings() {
   const { settings, update, updateIn, reset } = useSettings();
   const { snap, offline } = useTelemetry();
   const a = settings.alerts;
+  const resetAll = async () => {
+    const sure = await confirm({
+      title: 'Reset all settings?', text: 'Every setting, your warnings and heatsink screen included, goes back to its default.',
+      confirmText: 'Reset', danger: true,
+    });
+    if (!sure) return;
+    reset();
+    notify('All settings, warnings and heatsink screen have been reset!');
+  };
   const setAlert = (k) => (v) => updateIn('alerts', { [k]: v });
   const src = snap?.source;
   const link = linkStatus(snap?.lcd);
@@ -58,23 +68,23 @@ export default function Settings() {
           <SettingRow label="Drive nearly full"><Num value={a.diskFull} onChange={setAlert('diskFull')} unit="%" max={100} /></SettingRow>
         </Section>
         <Section>
-          <SettingRow label="Reset everything" hint="Restores the default warnings and heatsink screen.">
-            <Button color="error" variant="outlined" size="small" onClick={() => window.confirm('Reset all betterRW settings?') && reset()}>Reset</Button>
+          <SettingRow label="Reset everything" hint="Puts every setting back to its default.">
+            <Button color="error" variant="outlined" size="small" onClick={resetAll}>Reset</Button>
           </SettingRow>
         </Section>
       </Panel>
 
       <Stack sx={{ gap: 2 }}>
         <Panel title="Status">
-          <StatusRow label="betterRW" ok={!offline} detail={offline ? 'Not answering' : 'Running'} />
+          <StatusRow label="BetterRW" ok={!offline} detail={offline ? 'Not answering' : 'Running'} />
           <StatusRow label="Administrator" ok={!!src?.admin} detail={src?.admin ? 'Yes' : 'No'} />
           <StatusRow label="CPU temperature" ok={!!src?.cpuTemp} detail={cpuTempDetail(src)} tip={src?.error ?? ''} />
           <StatusRow label="Graphics card" ok={isNum(snap?.gpu?.temp) || isNum(snap?.gpu?.load)} detail={gpuDetail(snap?.gpu)} tip={snap?.gpu?.name ?? ''} />
           <StatusRow label="Heatsink screen" ok={connected} detail={link.short} />
         </Panel>
-        <Panel title="Running betterRW">
+        <Panel title="Running BetterRW">
           <Muted variant="body2" sx={{ lineHeight: 1.7 }}>
-            betterRW starts when you sign in to Windows and lives in the tray: click its icon to open this window,
+            BetterRW starts when you sign in to Windows and lives in the tray: click its icon to open this window,
             right-click it to quit. Closing the window leaves it running in the tray, still driving the heatsink screen.
             It runs with administrator rights, through the scheduled task its installer sets up, to read the CPU's
             temperature with the PawnIO driver. It only reads sensors; it never changes fan speeds.

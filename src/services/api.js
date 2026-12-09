@@ -1,4 +1,4 @@
-// Talking to the betterRW engine. sendJson never throws: when the engine can't be reached it answers
+// Talking to the BetterRW engine. sendJson never throws: when the engine can't be reached it answers
 // { ok: false, error } like the engine does.
 export async function getJson(path) {
   const r = await fetch(path, { cache: 'no-store' });
@@ -12,6 +12,6 @@ export async function sendJson(path, body, method = 'POST') {
     const r = await fetch(path, { method, ...json });
     return await r.json().catch(() => ({ ok: r.ok }));
   } catch {
-    return { ok: false, error: 'betterRW isn\'t running.' };
+    return { ok: false, error: 'BetterRW isn\'t running.' };
   }
 }

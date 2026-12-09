@@ -6,7 +6,7 @@ import { BASE_W, BASE_H } from '../../model/lcd.js';
 // to the panel). The panel dims with its backlight, so the preview shows brightness by darkening.
 // Children are laid over the picture, in the same box.
 export default function LcdPreview({ view, maxWidth = 360, children }) {
-  // Reconnect if the stream drops (betterRW restarting): a fresh URL makes the <img> ask again.
+  // Reconnect if the stream drops (BetterRW restarting): a fresh URL makes the <img> ask again.
   const [attempt, setAttempt] = useState(0);
   const [failed, setFailed] = useState(false);
   useEffect(() => {

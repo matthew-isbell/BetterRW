@@ -53,7 +53,7 @@ pub fn every(period: Duration, mut f: impl FnMut()) -> ! {
     }
 }
 
-/// Whether betterRW is running with administrator rights.
+/// Whether BetterRW is running with administrator rights.
 pub fn is_admin() -> bool {
     unsafe { windows_sys::Win32::UI::Shell::IsUserAnAdmin() != 0 }
 }

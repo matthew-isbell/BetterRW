@@ -1,7 +1,7 @@
 [package]
 name = "betterrw"
 version = "0.1.0"
-description = "betterRW: heatsink screen and PC temps"
+description = "BetterRW: heatsink screen and PC temps"
 edition = "2021"
 
 [build-dependencies]
@@ -22,7 +22,7 @@ ab_glyph = "0.2.32"
 chrono = "0.4.45"
 libloading = "0.9.1"
 futures-util = "0.3.34"
-image = { version = "0.25.10", default-features = false, features = ["jpeg"] }
+image = { version = "0.25.10", default-features = false, features = ["jpeg", "gif"] }
 
 [profile.release]
 opt-level = "s"

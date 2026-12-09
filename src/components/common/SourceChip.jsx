@@ -1,4 +1,4 @@
-// The top bar's chip: whether betterRW is reading its sensors, with why not in its tooltip.
+// The top bar's chip: whether BetterRW is reading its sensors, with why not in its tooltip.
 import { Chip, CircularProgress, Tooltip } from '@mui/material';
 import { useTelemetry } from '../../state/telemetry.jsx';
 import { sourceStatus } from '../../model/metrics.js';

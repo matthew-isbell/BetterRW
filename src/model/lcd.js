@@ -13,12 +13,9 @@ export const lcdView = (snap, lcd) => snap?.lcdView ?? { mode: lcd.mode, accent:
 export function linkStatus(link) {
   if (link?.connected) return { ok: true, short: `Connected · ${link.width}×${link.height}` };
   if (link?.rosewillRunning) {
-    return { short: 'Rosewill app has it', severity: 'warning', message: 'The Rosewill app is using the heatsink screen. Close it, including its icon in the system tray, and betterRW takes over within a few seconds.' };
+    return { short: 'Rosewill app has it', severity: 'warning', message: 'The Rosewill app is using the heatsink screen. Close it, including its icon in the system tray, and BetterRW takes over within a few seconds.' };
   }
-  if (link?.rigviewRunning) {
-    return { short: 'RigView has it', severity: 'warning', message: 'RigView is using the heatsink screen. Quit it from its tray icon and betterRW takes over within a few seconds.' };
-  }
-  if (link?.error) return { short: 'Not found', severity: 'info', message: `betterRW can't use the heatsink screen: ${link.error}` };
+  if (link?.error) return { short: 'Not found', severity: 'info', message: `BetterRW can't use the heatsink screen: ${link.error}` };
   return { short: 'Not found', severity: 'info', message: 'Looking for the heatsink screen… If this doesn\'t change, check the heatsink\'s USB cable to the motherboard.' };
 }
 
@@ -40,6 +37,15 @@ export const WIDGETS = {
 };
 export const isReading = (type) => type === 'tile' || type === 'number' || type === 'gauge' || type === 'graph';
 
+// Whether the screen shows the time anywhere (the Clock screen, the tiles' time bar, or a clock tile in the layout),
+// so the 12/24-hour choice only appears where it does something.
+export function showsTime(lcd) {
+  if (lcd.mode === 'clock') return true;
+  if (lcd.mode !== 'tiles') return false;
+  const { layout } = lcd;
+  return layout.header || layout.tiles.slice(0, tileCount(layout)).some((t) => t?.type === 'clock');
+}
+
 // What a tile holds (`name`) and how it shows it (`kind`, if there's more than one way).
 export function tileLabel(t) {
   if (!t) return { name: 'Empty' };
@@ -57,7 +63,7 @@ export function makeTile(type, from = null) {
   const t = { type, color: null };
   if (isReading(type)) t.metric = from && isReading(from.type) ? from.metric : 'cpuTemp';
   if (type === 'clock') Object.assign(t, { date: true, seconds: false, color: '#ffffff' });
-  if (type === 'text') Object.assign(t, { text: 'betterRW', color: '#ffffff' });
+  if (type === 'text') Object.assign(t, { text: 'BetterRW', color: '#ffffff' });
   return t;
 }
 
@@ -77,6 +83,9 @@ const GAP = 8;
 const BAR_H = 26;
 
 // Pixel boxes (in 320x240 design space) for each tile of a layout.
+// How many tiles the layout's shape has room for (the saved list keeps spares for bigger shapes).
+export const tileCount = (layout) => TEMPLATES[layout.template].cells.length;
+
 export function tileRects(layout) {
   const top = layout.header ? BAR_H : PAD;
   const ax = PAD;
@@ -100,19 +109,38 @@ export function defaultLayout() {
   return { template: 'quad', header: true, tiles: padTiles(tiles) };
 }
 
-// A saved layout, checked: an unknown shape falls back to the standard screen, and a tile Basic can't show is emptied.
+// A saved layout, checked: an unknown shape falls back to the standard screen, and a tile BetterRW can't show is emptied.
 export function validLayout(saved) {
   if (!saved || !TEMPLATES[saved.template] || !Array.isArray(saved.tiles)) return defaultLayout();
   const ok = (t) => t && WIDGETS[t.type] && (!isReading(t.type) || METRICS[t.metric]);
   return { ...saved, tiles: padTiles(saved.tiles.map((t) => (ok(t) ? t : null))) };
 }
 
-// Shrinks a picked file to the screen's size, cropping it to fill, so the saved settings stay small.
+// The readings along the bottom of the Image and Clock screens: how many there can be (the engine's screens.rs
+// takes as many), what they start as, and a saved list kept to known keys.
+export const MAX_READINGS = 3;
+export const DEFAULT_READINGS = ['cpuTemp', 'gpuTemp'];
+export const validReadings = (list) => (Array.isArray(list) ? list.filter((k) => METRICS[k]).slice(0, MAX_READINGS) : DEFAULT_READINGS);
+
+// The biggest GIF the screen takes. It's kept whole (so it plays) in the settings, which every change resends.
+const MAX_GIF_MB = 8;
+
+// A picked file as the picture for the settings: a GIF as it is, so it plays; anything else shrunk to the screen's
+// size as a JPEG, cropped to fill, so the saved settings stay small.
 export function fileToLcdImage(file, w = BASE_W, h = BASE_H) {
+  if (file.type === 'image/gif') {
+    if (file.size > MAX_GIF_MB * 1024 * 1024) return Promise.reject(new Error(`That GIF is over ${MAX_GIF_MB} MB. Pick a smaller one.`));
+    return new Promise((resolve, reject) => {
+      const r = new FileReader();
+      r.onload = () => resolve(r.result);
+      r.onerror = () => reject(new Error('That GIF could not be read.'));
+      r.readAsDataURL(file);
+    });
+  }
   return new Promise((resolve, reject) => {
     const img = new Image();
     const url = URL.createObjectURL(file);
-    img.onerror = () => { URL.revokeObjectURL(url); reject(new Error('Not a picture')); };
+    img.onerror = () => { URL.revokeObjectURL(url); reject(new Error("That file isn't a picture BetterRW can show.")); };
     img.onload = () => {
       URL.revokeObjectURL(url);
       const c = document.createElement('canvas');

@@ -1,4 +1,4 @@
-// Making sense of the engine's stats snapshot: the readings, what needs a warning, and how betterRW is doing.
+// Making sense of the engine's stats snapshot: the readings, what needs a warning, and how BetterRW is doing.
 // The engine uses the same reading keys (src-tauri/src/engine/lcd/metrics.rs).
 import { isNum, level } from '../utils/numbers.js';
 import { temp, pct, bytes } from '../utils/format.js';
@@ -12,15 +12,15 @@ export const METRICS = {
   up: { label: 'Upload speed', get: (s) => s?.net?.up },
 };
 
-const ADMIN_HINT = 'CPU temperature needs administrator rights, which betterRW gets through the startup tasks its installer sets up. Reinstalling betterRW restores them.';
+const ADMIN_HINT = 'CPU temperature needs administrator rights, which BetterRW gets through the startup tasks its installer sets up. Reinstalling BetterRW restores them.';
 
 // The chip in the top bar. `busy` while it's waiting for something.
 export function sourceStatus(snap, offline) {
   const src = snap?.source;
-  if (offline) return { label: 'Not running', color: 'error', tip: 'betterRW\'s engine isn\'t answering. Restart it from the tray.' };
+  if (offline) return { label: 'Not running', color: 'error', tip: 'BetterRW\'s engine isn\'t answering. Restart it from the tray.' };
   if (src?.sensors === 'starting') return { label: 'Starting sensors', color: 'default', tip: 'The sensors take a moment to start.', busy: true };
   if (src?.sensors === 'error') return { label: 'Sensors offline', color: 'error', tip: src.error ?? 'The sensors could not be read.' };
-  // A CPU betterRW can't read the temperature of: everything else still works, and admin rights wouldn't help.
+  // A CPU BetterRW can't read the temperature of: everything else still works, and admin rights wouldn't help.
   if (src?.sensors === 'unsupported') return { label: 'Live', color: 'success', tip: `Reading the sensors once a second. ${src.error}` };
   if (src && !src.admin) return { label: 'Limited: not admin', color: 'warning', tip: ADMIN_HINT };
   if (src) return { label: 'Live', color: 'success', tip: 'Reading the sensors once a second.' };

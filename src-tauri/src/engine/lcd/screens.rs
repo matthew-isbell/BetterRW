@@ -88,17 +88,31 @@ fn align_x(r: R, align: Align, pad: f32) -> f32 {
     }
 }
 
-// en-US, as the page showed them: "09:41 PM", "Sat, Dec 5".
-fn time2(now: &DateTime<Local>) -> String {
-    now.format("%I:%M %p").to_string()
+/// The time, en-US style: 12-hour ("03:07 PM") or, with `clock24` in the settings, 24-hour ("15:07").
+/// `seconds` adds them.
+fn time_of(sc: &Scene, seconds: bool) -> String {
+    let format = match (sc.lcd["clock24"].as_bool() == Some(true), seconds) {
+        (true, false) => "%H:%M",
+        (true, true) => "%H:%M:%S",
+        (false, false) => "%I:%M %p",
+        (false, true) => "%I:%M:%S %p",
+    };
+    sc.now.format(format).to_string()
 }
+/// The date, as "Sat, Dec 5".
 fn date_short(now: &DateTime<Local>) -> String {
     now.format("%a, %b %-d").to_string()
 }
 
-/// The CPU and GPU temperatures, in the user's units.
-fn cpu_gpu_temps(sc: &Scene) -> (String, String) {
-    (temp(metric(sc.snap, "cpuTemp"), sc.units), temp(metric(sc.snap, "gpuTemp"), sc.units))
+/// The readings the Image or Clock screen lists along its bottom, as "CPU 45°C": the settings' `imageReadings` or
+/// `clockReadings`, up to three reading keys (settings.rs fills in CPU and GPU temperatures if they're missing).
+fn readings(sc: &Scene, key: &str) -> Vec<String> {
+    let keys = sc.lcd[key].as_array().map_or(&[][..], Vec::as_slice);
+    keys.iter()
+        .filter_map(Value::as_str)
+        .take(3)
+        .filter_map(|k| metric_info(k).map(|(_, m)| format!("{} {}", m.short, fmt_metric(k, metric(sc.snap, k), sc.units))))
+        .collect()
 }
 
 /* ---------- tiles ---------- */
@@ -137,7 +151,7 @@ fn draw_widget(cv: &mut Canvas, sc: &Scene, tile: &Value, r: R, accent: Rgba) {
 
     match kind {
         "clock" => {
-            let time = if tile["seconds"].as_bool() == Some(true) { sc.now.format("%I:%M:%S %p").to_string() } else { time2(&sc.now) };
+            let time = time_of(sc, tile["seconds"].as_bool() == Some(true));
             let date = date_short(&sc.now);
             let pad = (r.w * 0.06).clamp(6.0, 12.0);
             if tile["date"].as_bool() == Some(true) {
@@ -255,12 +269,18 @@ fn placeholder(cv: &mut Canvas, text: &str) {
     cv.text(text, W / 2.0, H / 2.0, TextStyle::new(14.0, 600, Rgba(0x66, 0x66, 0x66, 1.0)).middle(Align::Center));
 }
 
-fn temps_overlay(cv: &mut Canvas, sc: &Scene) {
-    let (cpu, gpu) = cpu_gpu_temps(sc);
-    let label = format!("{cpu}  ·  {gpu}");
-    let tw = measure(&label, 16.0, 600);
+/// The Image screen's readings, on a dark strip along the bottom so they read over any picture.
+fn readings_strip(cv: &mut Canvas, items: &[String]) {
+    let label = items.join("  ·  ");
+    let size = fit_size(&label, W - 40.0, 16.0, 600);
+    let tw = measure(&label, size, 600);
     cv.fill_rect((W - tw) / 2.0 - 10.0, H - 34.0, tw + 20.0, 24.0, Rgba(0, 0, 0, 0.55));
-    cv.text(&label, W / 2.0, H - 22.0, TextStyle::new(16.0, 600, Rgba::WHITE).middle(Align::Center));
+    cv.text(&label, W / 2.0, H - 22.0, TextStyle::new(size, 600, Rgba::WHITE).middle(Align::Center));
+}
+
+/// Whether the screen shows the user's picture: the Image screen, or the tiles with it behind them (`tilesImage`).
+pub fn shows_picture(mode: &str, lcd: &Value) -> bool {
+    mode == "image" || (mode == "tiles" && lcd["tilesImage"].as_bool() == Some(true))
 }
 
 /// Draws one frame.
@@ -277,23 +297,36 @@ pub fn draw(cv: &mut Canvas, view: &View, sc: &Scene) {
                 Some(None) => placeholder(cv, "Can't show this image"),
                 None => placeholder(cv, "No image chosen"),
             }
-            if sc.lcd["imageOverlay"].as_bool().unwrap_or(true) {
-                temps_overlay(cv, sc);
+            let items = readings(sc, "imageReadings");
+            if !items.is_empty() {
+                readings_strip(cv, &items);
             }
         }
         "clock" => {
-            cv.text(&time2(&sc.now), W / 2.0, H * 0.42, TextStyle::new(56.0, 300, Rgba::WHITE).middle(Align::Center));
+            cv.text(&time_of(sc, false), W / 2.0, H * 0.42, TextStyle::new(56.0, 300, Rgba::WHITE).middle(Align::Center));
             cv.text(&sc.now.format("%A, %b %-d").to_string(), W / 2.0, H * 0.42 + 40.0, TextStyle::new(13.0, 500, MUTED).middle(Align::Center));
-            let (cpu, gpu) = cpu_gpu_temps(sc);
-            cv.text(&format!("CPU {cpu}   GPU {gpu}"), W / 2.0, H - 26.0, TextStyle::new(15.0, 600, accent).middle(Align::Center));
+            let line = readings(sc, "clockReadings").join("   ");
+            let size = fit_size(&line, W - 32.0, 15.0, 600);
+            cv.text(&line, W / 2.0, H - 26.0, TextStyle::new(size, 600, accent).middle(Align::Center));
         }
         _ => {
-            // tiles: the user's grid
+            // tiles: the user's grid, on the picture with `tilesImage` (darkened under the tiles and time bar so
+            // they read over it)
             let layout = &sc.lcd["layout"];
+            let backdrop = match sc.picture {
+                Some(Some(p)) if shows_picture(&view.mode, sc.lcd) => Some(p),
+                _ => None,
+            };
+            if let Some(p) = backdrop {
+                cv.draw_cover(p, 0.0, 0.0, W, H);
+            }
             if layout["header"].as_bool() == Some(true) {
                 // The time bar across the top.
+                if backdrop.is_some() {
+                    cv.fill_rect(0.0, 0.0, W, BAR_H, Rgba(0, 0, 0, 0.5));
+                }
                 let y = BAR_H / 2.0 + 1.0;
-                cv.text(&time2(&sc.now), PAD + 2.0, y, TextStyle::new(11.0, 600, MUTED).baseline(Baseline::Middle));
+                cv.text(&time_of(sc, false), PAD + 2.0, y, TextStyle::new(11.0, 600, MUTED).baseline(Baseline::Middle));
                 cv.text(&date_short(&sc.now), W - PAD - 16.0, y, TextStyle::new(11.0, 600, MUTED).middle(Align::Right));
                 cv.fill_path(PathBuilder::from_circle(W - PAD - 4.0, y, 3.5), accent);
             }
@@ -302,7 +335,8 @@ pub fn draw(cv: &mut Canvas, view: &View, sc: &Scene) {
                 if !tile.is_object() {
                     continue;
                 }
-                cv.fill_round_rect(r.x, r.y, r.w, r.h, 7.0, Rgba::WHITE.alpha(0.05));
+                let fill = if backdrop.is_some() { Rgba(0, 0, 0, 0.55) } else { Rgba::WHITE.alpha(0.05) };
+                cv.fill_round_rect(r.x, r.y, r.w, r.h, 7.0, fill);
                 draw_widget(cv, sc, tile, r, accent);
             }
         }

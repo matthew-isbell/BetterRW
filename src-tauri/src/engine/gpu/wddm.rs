@@ -186,8 +186,3 @@ impl Drop for Load {
         unsafe { PdhCloseQuery(self.query) };
     }
 }
-
-// Unit tests live in local-tests/ (not in git), compiled only when that folder exists.
-#[cfg(all(test, local_tests))]
-#[path = "../../../local-tests/wddm.rs"]
-mod tests;

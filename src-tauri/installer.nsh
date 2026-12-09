@@ -1,10 +1,10 @@
-; betterRW needs administrator rights to read the CPU temperature. Instead of a prompt at every
+; BetterRW needs administrator rights to read the CPU temperature. Instead of a prompt at every
 ; start, it sets up two scheduled tasks that run it with them (see src/tasks.rs).
 ;
 ; It also needs the PawnIO driver for that temperature, so PawnIO's own setup (unmodified, signed by
 ; its author, from github.com/namazso/PawnIO.Setup) is carried along and run silently when PawnIO
 ; isn't installed yet. It refuses to run over an existing PawnIO, so one already there is left as it
-; is, and uninstalling betterRW leaves PawnIO in place for any other program that uses it.
+; is, and uninstalling BetterRW leaves PawnIO in place for any other program that uses it.
 
 ; Resolved here, where __FILEDIR__ is this file's folder, not where the macro is used.
 !define PAWNIO_SETUP "${__FILEDIR__}\pawnio\PawnIO_setup.exe"

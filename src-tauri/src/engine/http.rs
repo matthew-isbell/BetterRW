@@ -1,6 +1,7 @@
-// betterRW's web server on 127.0.0.1:5183. The window talks to this.
+// BetterRW's web server on 127.0.0.1:5183. The window talks to this.
 // It answers the API and serves the page (dist/); while developing, the page comes from Vite instead.
 use std::sync::Arc;
+use std::time::Duration;
 
 use axum::body::{to_bytes, Body, Bytes};
 use axum::extract::{DefaultBodyLimit, Request, State};
@@ -72,18 +73,28 @@ async fn settings_put(State(e): Shared, headers: HeaderMap, body: Bytes) -> Resp
 // The frames the screen shows, as a live picture (an <img> shows this stream as it arrives).
 async fn lcd_stream(State(e): Shared) -> Response {
     let rx = e.lcd.subscribe();
-    let frames = futures_util::stream::unfold(rx, |mut rx| async move {
+    // The window's browser (Chromium) only shows a part once the one after it starts arriving. So when no new frame
+    // follows soon, the last one goes again; otherwise a screen that stops changing (a picture) would show the
+    // frame before it.
+    let frames = futures_util::stream::unfold((rx, None::<Bytes>), |(mut rx, unpushed)| async move {
         loop {
-            rx.changed().await.ok()?;
+            match &unpushed {
+                Some(last) => match tokio::time::timeout(Duration::from_millis(150), rx.changed()).await {
+                    Err(_) => return Some((Ok::<_, std::convert::Infallible>(last.clone()), (rx, None))),
+                    Ok(changed) => changed.ok()?,
+                },
+                None => rx.changed().await.ok()?,
+            }
             let jpg = rx.borrow_and_update().clone();
             if jpg.is_empty() {
                 continue;
             }
-            // Each part ends with the next boundary, so the browser shows it straight away.
+            // Each part ends with the next boundary.
             let mut part = format!("Content-Type: image/jpeg\r\nContent-Length: {}\r\n\r\n", jpg.len()).into_bytes();
             part.extend_from_slice(&jpg);
             part.extend_from_slice(b"\r\n--frame\r\n");
-            return Some((Ok::<_, std::convert::Infallible>(Bytes::from(part)), rx));
+            let part = Bytes::from(part);
+            return Some((Ok(part.clone()), (rx, Some(part))));
         }
     });
     let start = futures_util::stream::once(async { Ok::<_, std::convert::Infallible>(Bytes::from_static(b"--frame\r\n")) });
@@ -126,7 +137,7 @@ async fn page(State(e): Shared, req: Request) -> Response {
         Ok(body) => (file, body, rel.starts_with("assets/")),
         Err(_) => match tokio::fs::read(&index).await {
             Ok(body) => (index, body, false),
-            Err(_) => return (StatusCode::NOT_FOUND, "betterRW's page isn't built. Run npm run build in the betterRW folder.").into_response(),
+            Err(_) => return (StatusCode::NOT_FOUND, "BetterRW's page isn't built. Run npm run build in the BetterRW folder.").into_response(),
         },
     };
     let cache = if hashed { "public, max-age=31536000, immutable" } else { "no-cache" };

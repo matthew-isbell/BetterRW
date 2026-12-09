@@ -5,7 +5,7 @@ use std::path::Path;
 use super::dll::Dll;
 use super::serial::Direct;
 
-/// How betterRW reaches the panel: straight over its COM port (the default), or through Rosewill's
+/// How BetterRW reaches the panel: straight over its COM port (the default), or through Rosewill's
 /// LcdComm.dll when BETTERRW_LCD_DLL=1 is set (the fallback, in case the direct link misbehaves on some panel).
 pub enum Link {
     Direct(Direct),
@@ -51,10 +51,9 @@ impl Link {
     }
 }
 
-/// Whether Rosewill's own app (RW.exe) and the full RigView (rigview.exe) are running: either holds the screen
-/// while it runs. Only looked at: betterRW never closes either.
-pub fn others_running(sys: &mut sysinfo::System) -> (bool, bool) {
+/// Whether Rosewill's own app (RW.exe) is running: it holds the screen while it runs. Only looked at: BetterRW
+/// never closes it.
+pub fn rosewill_running(sys: &mut sysinfo::System) -> bool {
     sys.refresh_processes_specifics(sysinfo::ProcessesToUpdate::All, true, sysinfo::ProcessRefreshKind::nothing());
-    let running = |name: &str| sys.processes().values().any(|p| p.name().eq_ignore_ascii_case(name));
-    (running("RW.exe"), running("rigview.exe"))
+    sys.processes().values().any(|p| p.name().eq_ignore_ascii_case("RW.exe"))
 }

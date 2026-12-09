@@ -113,7 +113,7 @@ pub fn snapshot(engine: &Engine) -> Value {
     })
 }
 
-/// /api/stats: everything betterRW reads, in the shape the page expects.
+/// /api/stats: everything BetterRW reads, in the shape the page expects.
 pub fn snapshot_full(engine: &Engine) -> Value {
     let mut snap = snapshot(engine);
     let st = engine.system.lock().unwrap();

@@ -14,7 +14,7 @@ use cpuid::Vendor;
 
 #[derive(Default)]
 pub struct SensorState {
-    /// "starting", "ok", "error" (it could have been read but wasn't), or "unsupported" (betterRW can't read
+    /// "starting", "ok", "error" (it could have been read but wasn't), or "unsupported" (BetterRW can't read
     /// this CPU's temperature at all).
     pub status: &'static str,
     pub admin: bool,
@@ -54,7 +54,7 @@ fn open() -> Result<Cpu, (&'static str, String)> {
         Vendor::Other => false,
     };
     if !supported {
-        return Err(("unsupported", "betterRW can read the temperature of AMD Ryzen and Intel Core (2nd generation or newer) CPUs, but not this one.".into()));
+        return Err(("unsupported", "BetterRW can read the temperature of AMD Ryzen and Intel Core (2nd generation or newer) CPUs, but not this one.".into()));
     }
     let error = |e| ("error", e);
     let io = pawnio::PawnIo::new().map(Arc::new).map_err(error)?;

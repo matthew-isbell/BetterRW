@@ -1,9 +1,9 @@
 // PawnIO: the signed driver LibreHardwareMonitor uses to reach the CPU's sensors now that Windows blocks
 // WinRing0. Its user-mode library (installed with the driver) opens the driver, loads a small signed module into
-// it, and runs that module's functions. betterRW carries the two modules it needs (taken from
+// it, and runs that module's functions. BetterRW carries the two modules it needs (taken from
 // LibreHardwareMonitor 0.9.6): AMDFamily17 for a Ryzen's temperature, and IntelMSR for an Intel Core's.
 //
-// Each module only allows what it was written for: SMN and an allow-list of MSRs on the CPU. betterRW only
+// Each module only allows what it was written for: SMN and an allow-list of MSRs on the CPU. BetterRW only
 // reads through them.
 use std::ffi::CString;
 use std::os::windows::io::{AsRawHandle, FromRawHandle, OwnedHandle};
@@ -56,7 +56,7 @@ impl PawnIo {
         let mut handle: HANDLE = std::ptr::null_mut();
         let hr = unsafe { (self.open)(&mut handle) };
         if hr < 0 {
-            return Err(format!("Couldn't open the PawnIO driver (0x{hr:08X}). betterRW needs administrator rights for it."));
+            return Err(format!("Couldn't open the PawnIO driver (0x{hr:08X}). BetterRW needs administrator rights for it."));
         }
         let m = Module { io: self.clone(), handle };
         let hr = unsafe { (self.load)(handle, blob.as_ptr(), blob.len()) };

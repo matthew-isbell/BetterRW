@@ -1,9 +1,9 @@
-# betterRW
+# BetterRW
 
 A small read-only Windows tray app that shows your PC's vitals and drives the little LCD screen on a Rosewill CPU heatsink.
 
 - **Home:** CPU temperature and load, GPU temperature and load, network speed, and how full each drive is.
-  Your hardware is detected when betterRW starts; nothing is set up for one particular PC. CPU temperature
+  Your hardware is detected when BetterRW starts; nothing is set up for one particular PC. CPU temperature
   works on AMD Ryzen and Intel Core (2nd gen or newer).
 - **Heatsink LCD:** design what the heatsink screen shows (a grid of tiles, your own picture, a clock, or off)
   with a live preview.
@@ -23,15 +23,15 @@ Rosewill's RW executable was only able to be found through a google drive link, 
 
 ## Install
 
-1. Download `betterRW_x.y.z_x64-setup.exe` from the [Releases](../../releases) page.
+1. Download `BetterRW_x.y.z_x64-setup.exe` from the [Releases](../../releases) page.
 2. Run it. Windows may say **"Windows protected your PC"** because the installer isn't code-signed. Click
    **More info → Run anyway**.
-3. Accept the administrator prompt. The installer puts betterRW in `C:\Program Files\betterRW`, installs
+3. Accept the administrator prompt. The installer puts BetterRW in `C:\Program Files\BetterRW`, installs
    the PawnIO driver if it's missing, and sets up two scheduled tasks:
-   - **betterRW (startup)** starts it in the tray when you sign in.
-   - **betterRW** runs it with administrator rights, which reading the CPU temperature needs, without a
+   - **BetterRW (startup)** starts it in the tray when you sign in.
+   - **BetterRW** runs it with administrator rights, which reading the CPU temperature needs, without a
      prompt every time.
-4. Open **betterRW** from the Start menu. From then on it starts by itself at sign-in.
+4. Open **BetterRW** from the Start menu. From then on it starts by itself at sign-in.
 
 If Rosewill's RW app is installed, quit it and turn it off in **Task Manager → Startup apps**; only one
 program can drive the screen.
@@ -45,7 +45,7 @@ toolchain), plus Visual Studio's C++ build tools, which the Rust installer offer
 
 ```powershell
 git clone <this repository>
-cd betterRW
+cd BetterRW
 npm install
 npm run package
 ```

@@ -55,7 +55,6 @@ struct LinkState {
     width: u32,
     height: u32,
     rosewill_running: bool,
-    rigview_running: bool,
     error: Option<String>,
     frames: u64,
 }
@@ -185,19 +184,16 @@ impl Panel {
         }
     }
 
-    /// Every 5 s: lets go of the panel while the full RigView or Rosewill's app (RW.exe) runs, since either one
-    /// wants it, and otherwise looks for it until it answers. Only looks at the other programs, never closes them.
+    /// Every 5 s: lets go of the panel while Rosewill's app (RW.exe) runs, since it wants it, and otherwise looks
+    /// for it until it answers. Only looks at Rosewill's app, never closes it.
     fn poll(&mut self, lcd: &Lcd) {
         if self.link.is_none() || Instant::now() < self.next_poll {
             return;
         }
         self.next_poll = Instant::now() + Duration::from_secs(5);
-        let (rosewill, rigview) = self.procs.as_mut().map_or((false, false), link::others_running);
-        {
-            let mut l = lcd.link.lock().unwrap();
-            (l.rosewill_running, l.rigview_running) = (rosewill, rigview);
-        }
-        if rosewill || rigview {
+        let rosewill = self.procs.as_mut().is_some_and(link::rosewill_running);
+        lcd.link.lock().unwrap().rosewill_running = rosewill;
+        if rosewill {
             if self.size.is_some() {
                 self.release(lcd);
             }
@@ -312,6 +308,7 @@ fn run(engine: Arc<Engine>, dll: PathBuf) {
     let mut last_preview: Vec<u8> = Vec::new();
     let mut shown: Option<Pixmap> = None;
     let mut canvas = Canvas::new(screens::W as u32, screens::H as u32);
+    let black = Pixmap::new(screens::W as u32, screens::H as u32).expect("screen size");
     let mut settings = Value::Null;
     let mut settings_rev = 0;
     let mut snap = Value::Null;
@@ -327,8 +324,16 @@ fn run(engine: Arc<Engine>, dll: PathBuf) {
         }
         let cfg = &settings["lcd"];
         let units = settings["units"].as_str().unwrap_or("C").to_string();
-        let sending = panel.size.is_some() && cfg["drive"].as_bool() != Some(false);
+        let flip = cfg["rotation"].as_f64() == Some(180.0);
+        let on_heatsink = cfg["drive"].as_bool() != Some(false);
+        let sending = panel.size.is_some() && on_heatsink;
         let watching = lcd.preview.receiver_count() > 0;
+
+        // "Show on heatsink" off: the screen goes black with its backlight off (sent once; repeats are skipped)
+        // while the preview carries on, and the chosen screen comes back when it's turned on.
+        if !on_heatsink && panel.size.is_some() {
+            panel.send(lcd, &black, flip, 0);
+        }
 
         // Fresh readings at most every 250 ms (the screen can redraw 20 times a second while it fades).
         let seq = lcd.history.seq();
@@ -366,7 +371,6 @@ fn run(engine: Arc<Engine>, dll: PathBuf) {
         let (out, fading) = fader.mix(&canvas.px);
         let mut sent = false;
         if sending {
-            let flip = cfg["rotation"].as_f64() == Some(180.0);
             // "Off" turns the backlight off.
             let brightness = if view.mode == "off" { 0 } else { view.brightness.clamp(0.0, 100.0).round() as u8 };
             sent = panel.send(lcd, &out, flip, brightness);
@@ -381,14 +385,17 @@ fn run(engine: Arc<Engine>, dll: PathBuf) {
         last_preview = px;
         shown = Some(out);
 
-        // Pace: as fast as the panel takes frames while fading; otherwise on the next second (for the clock) or
-        // when something changes.
+        // Pace: as fast as the panel takes frames while fading; otherwise on the next second (for the clock), a
+        // playing GIF's next frame while it's on screen, or when something changes.
         if fading {
             if !sent {
                 lcd.sleep(Duration::from_millis(30));
             }
         } else {
-            lcd.sleep(Duration::from_millis(1000 - now_ms % 1000 + 5));
+            let on_screen = screens::shows_picture(&view.mode, cfg);
+            let next_second = Duration::from_millis(1000 - now_ms % 1000 + 5);
+            let next_frame = picture.next_frame_in().filter(|_| on_screen && image.is_some());
+            lcd.sleep(next_frame.map_or(next_second, |d| d.min(next_second)));
         }
     }
 }

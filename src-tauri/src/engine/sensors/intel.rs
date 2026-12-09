@@ -43,8 +43,3 @@ impl Intel {
         package_temp(self.m.call("ioctl_read_msr", &[IA32_PACKAGE_THERM_STATUS])?, self.tj_max)
     }
 }
-
-// Unit tests live in local-tests/ (not in git), compiled only when that folder exists.
-#[cfg(all(test, local_tests))]
-#[path = "../../../local-tests/intel.rs"]
-mod tests;

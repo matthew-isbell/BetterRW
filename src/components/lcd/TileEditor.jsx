@@ -6,11 +6,12 @@ import AddRounded from '@mui/icons-material/AddRounded';
 import ChevronLeftRounded from '@mui/icons-material/ChevronLeftRounded';
 import ChevronRightRounded from '@mui/icons-material/ChevronRightRounded';
 import DeleteOutlineRounded from '@mui/icons-material/DeleteOutlineRounded';
-import { WIDGETS, TEMPLATES, BASE_W, BASE_H, isReading, makeTile, tileName, tileLabel, tileRects, defaultLayout } from '../../model/lcd.js';
+import { WIDGETS, TEMPLATES, BASE_W, BASE_H, isReading, makeTile, tileName, tileLabel, tileRects, tileCount, defaultLayout } from '../../model/lcd.js';
 import { METRICS } from '../../model/metrics.js';
 import { colors, hairline } from '../../theme.js';
 import { Choice, Field, LabeledSwitch, LabelRow, Section, TipButton, Muted } from '../common/ui.jsx';
 import Swatches from './Swatches.jsx';
+import { confirm } from '../../utils/alerts.js';
 
 const pctOf = (v, of) => `${(v / of) * 100}%`;
 
@@ -125,8 +126,12 @@ function TileRow({ index, tile, selected, onClick }) {
       sx={{
         display: 'flex', width: 1, justifyContent: 'flex-start', textAlign: 'left', gap: 1.5, px: 1.5, py: 1.1, borderTop: hairline,
         '&:first-of-type': { borderTop: 'none' },
-        bgcolor: selected ? alpha(colors.accent, 0.07) : 'transparent', boxShadow: selected ? `inset 2px 0 0 ${colors.accent}` : 'none',
+        bgcolor: selected ? alpha(colors.accent, 0.07) : 'transparent',
         '&:hover': { bgcolor: selected ? alpha(colors.accent, 0.07) : 'rgba(255,255,255,0.03)' },
+        // The selected row's marker: short and set in from the edge, so the list's rounded corners don't cut it.
+        '&::before': selected ? {
+          content: '""', position: 'absolute', left: 4, top: 0, bottom: 0, my: 'auto', height: 16, width: 3, borderRadius: 2, bgcolor: colors.accent,
+        } : undefined,
       }}>
       <Box sx={{
         width: 20, height: 20, borderRadius: '5px', display: 'grid', placeItems: 'center', flexShrink: 0, fontSize: 11, fontWeight: 600,
@@ -138,15 +143,16 @@ function TileRow({ index, tile, selected, onClick }) {
   );
 }
 
-// The Layout section (grid shape and time bar) and the Tiles section (the list, and the selected tile's settings).
+// The Layout section (grid shape, time bar, and `children`: more rows for it) and the Tiles section (the list, and
+// the selected tile's settings).
 // A tile is always selected, so the settings beside the list always belong to one; the page keeps the selection
 // within the layout when it shrinks.
-export function TileSections({ layout, selected, onSelect, onChange, labelWidth }) {
-  const count = TEMPLATES[layout.template].cells.length;
+export function TileSections({ layout, selected, onSelect, onChange, labelWidth, children }) {
+  const count = tileCount(layout);
   const setTiles = (tiles) => onChange({ ...layout, tiles });
 
-  const reset = () => {
-    if (!window.confirm('Put the screen back to the standard four tiles?')) return;
+  const reset = async () => {
+    if (!(await confirm({ title: 'Reset the layout?', text: 'The screen goes back to the standard four tiles.', confirmText: 'Reset' }))) return;
     onChange(defaultLayout());
     onSelect(0);
   };
@@ -169,6 +175,7 @@ export function TileSections({ layout, selected, onSelect, onChange, labelWidth 
           <LabeledSwitch size="small" body2 muted label="Time and date across the top" checked={layout.header}
             onChange={(header) => onChange({ ...layout, header })} sx={{ mr: 0 }} />
         </LabelRow>
+        {children}
       </Section>
 
       <Section label="Tiles" action={<Button size="small" onClick={reset}>Reset layout</Button>}>

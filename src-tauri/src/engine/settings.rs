@@ -1,4 +1,4 @@
-// betterRW's settings, kept by the engine in settings.json in the data folder, so the heatsink screen follows
+// BetterRW's settings, kept by the engine in settings.json in the data folder, so the heatsink screen follows
 // them with no window open. The page reads them at start, sends every change back, and keeps a copy in its own
 // storage.
 //
@@ -32,7 +32,8 @@ fn defaults() -> Value {
                     null, null
                 ]
             },
-            "image": null, "imageOverlay": true
+            "clock24": false, "image": null, "tilesImage": false,
+            "imageReadings": ["cpuTemp", "gpuTemp"], "clockReadings": ["cpuTemp", "gpuTemp"]
         }
     })
 }

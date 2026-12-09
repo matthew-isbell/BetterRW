@@ -1,8 +1,7 @@
 // The heatsink screen over its USB serial port directly, without Rosewill's LcdComm.dll.
 //
-// This sends exactly the byte sequences LcdComm.dll sends for the four things betterRW needs (find the panel,
-// check it's still there, send a frame, set rotation and brightness). docs/lcd-protocol.md describes them and where
-// each was found in the DLL. Every packet is built by one of the functions in `packet` below, and none of them can
+// This sends exactly the byte sequences LcdComm.dll sends for the four things BetterRW needs (find the panel,
+// check it's still there, send a frame, set rotation and brightness). Every packet is built by one of the functions in `packet` below, and none of them can
 // produce the firmware-update command (0x80) or the "save to the device" flag (byte 15 = 0x53).
 //
 // Everything blocks, so this is only used from the screen's own thread.
@@ -367,7 +366,7 @@ impl Drop for Port {
     }
 }
 
-/// The direct link: at most one panel, like betterRW's use of the DLL's slot 0.
+/// The direct link: at most one panel, like BetterRW's use of the DLL's slot 0.
 #[derive(Default)]
 pub struct Direct {
     port: Option<Port>,
@@ -451,8 +450,3 @@ impl Direct {
         }
     }
 }
-
-// Unit tests live in local-tests/ (not in git), compiled only when that folder exists.
-#[cfg(all(test, local_tests))]
-#[path = "../../../local-tests/serial.rs"]
-mod tests;

@@ -35,7 +35,7 @@ impl Dll {
     pub fn load(path: &Path) -> Result<Dll, String> {
         if !path.exists() {
             return Err("BETTERRW_LCD_DLL=1 is set, but Rosewill's LcdComm.dll isn't installed. Install Rosewill's \
-                 heatsink software, or remove BETTERRW_LCD_DLL to use betterRW's own connection."
+                 heatsink software, or remove BETTERRW_LCD_DLL to use BetterRW's own connection."
                 .into());
         }
         unsafe {
