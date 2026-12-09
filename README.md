@@ -17,13 +17,12 @@ Rosewill's RW executable was only able to be found through a google drive link, 
 Tested on FROSTMAX 360 LCD. This should work on other Rosewill devices as well, but let me know if it doesn't and I can take a look.
 
 ## Before
-<img width="1433" height="1025" alt="image" src="https://github.com/user-attachments/assets/69476acd-ead2-413c-bc17-74fa7cc162e8" />
-<img width="1436" height="1021" alt="image" src="https://github.com/user-attachments/assets/1d2fb368-f689-4623-b27e-a398b2a96acc" />
+<img width="1431" height="1014" alt="image" src="https://github.com/user-attachments/assets/dee794c6-901f-4884-a9bc-6fb329e299d0" />
+<img width="1427" height="1012" alt="image" src="https://github.com/user-attachments/assets/1e224e73-5abe-490b-8ead-922a2b9377f6" />
 
 ## After
-<img width="1432" height="931" alt="image" src="https://github.com/user-attachments/assets/b028e3d4-0e3c-4777-b9b1-8754a41519f3" />
-<img width="1429" height="932" alt="image" src="https://github.com/user-attachments/assets/b57ab84d-6322-455d-b8fa-7e0ed91bdfa6" />
-
+<img width="1429" height="930" alt="image" src="https://github.com/user-attachments/assets/e4c397bf-bdbf-4231-acf1-040416fd9687" />
+<img width="1432" height="934" alt="image" src="https://github.com/user-attachments/assets/961247f6-326c-47f1-9b61-bf7db5511983" />
 
 ## Install
 
