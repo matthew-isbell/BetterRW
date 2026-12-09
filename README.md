@@ -12,6 +12,15 @@ A small read-only Windows tray app that shows your PC's vitals and drives the li
 It's a Rust ([Tauri 2](https://tauri.app)) app with a React page, about 5 MB to download, about 5 MB installed, and around 40 MB of memory
 while running.
 
+Rosewill's RW executable was only able to be found through a google drive link, and that was only found on a business card inside the heatsink box. The software itself was made in C# (ew) and was extremely difficult to work with. I knew that React had some really nice MUI components that were free to use, so I built a webapp with them and used Tauri 2 to keep it lightweight. The end result is a really nice and easy to use application.
+
+## Before
+<img width="1433" height="1025" alt="image" src="https://github.com/user-attachments/assets/69476acd-ead2-413c-bc17-74fa7cc162e8" />
+<img width="1436" height="1021" alt="image" src="https://github.com/user-attachments/assets/1d2fb368-f689-4623-b27e-a398b2a96acc" />
+
+## After
+
+
 ## Install
 
 1. Download `betterRW_x.y.z_x64-setup.exe` from the [Releases](../../releases) page.
@@ -27,6 +36,8 @@ while running.
 If Rosewill's RW app is installed, quit it and turn it off in **Task Manager → Startup apps**; only one
 program can drive the screen.
 
+Tested on FROSTMAX 360 LCD. This should work on other Rosewill devices as well, but let me know if it doesn't and I can take a look.
+
 ## Build it yourself
 
 You need [Node.js](https://nodejs.org) 22 or newer and [Rust](https://rustup.rs) (stable, with the MSVC
@@ -38,8 +49,6 @@ cd betterRW
 npm install
 npm run package
 ```
-
-The installer lands in `src-tauri\target\release\bundle\nsis\`.
 
 ## Credits
 
